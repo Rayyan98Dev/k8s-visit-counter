@@ -1,0 +1,14 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: visit-counter
+  labels:
+    release: mon          # what serviceMonitorSelector wants
+spec:
+  selector:
+    matchLabels:
+      app: visit-counter           # a label ON the Service
+  endpoints:
+  - port: http             # the Service port's NAME, not its number
+    path: /metrics
+    interval: 30s

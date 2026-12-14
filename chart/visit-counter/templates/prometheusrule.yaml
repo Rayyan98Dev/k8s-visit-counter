@@ -1,0 +1,19 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: visit-counter
+  labels:
+    release: mon                 # from step 1
+spec:
+  groups:
+  - name: visit-counter
+    rules:
+    - alert: RedisDown
+      expr: kube_deployment_status_replicas_available{namespace="project1", deployment="redis"} == 0
+      for: 1m
+    - alert: VisitCounterDown
+      expr: absent(up{job="visit-counter"} == 1)   # "no pod is up" (absent = nothing matched)
+      for: 1m
+    - alert: VisitCounterRestartLoop
+      expr: increase(kube_pod_container_status_restarts_total{namespace="project1"}[10m]) > 2
+      for: 0m

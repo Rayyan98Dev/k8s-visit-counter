@@ -1,0 +1,9 @@
+replicaCount: 2
+image:
+  repository: visit-counter
+  tag: 5ee38fd
+redisHost: redis.project1.svc.cluster.local
+hostname: counter.lab.local
+gateway:
+  name: web-gw
+  namespace: dev

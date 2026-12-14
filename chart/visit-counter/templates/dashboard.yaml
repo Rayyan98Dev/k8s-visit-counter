@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: visit-counter-dashboard
+  labels:
+    grafana_dashboard: "1"
+data:
+  visit-counter.json: |-
+{{ .Files.Get "dashboards/visit-counter.json" | indent 4 }}

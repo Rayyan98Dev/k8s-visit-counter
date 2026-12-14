@@ -1,0 +1,21 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: visit-counter
+spec:
+  parentRefs:
+    - name: {{ .Values.gateway.name }}
+      namespace: {{ .Values.gateway.namespace }}
+  hostnames:
+    - {{ .Values.hostname }}
+  rules:
+    - matches:
+        - path:
+            type: Exact       # 2 spaces deeper than path
+            value: /
+        - path:
+            type: Exact
+            value: /health
+      backendRefs:            # no dash, lined up with "matches"
+        - name: visit-counter
+          port: 80
