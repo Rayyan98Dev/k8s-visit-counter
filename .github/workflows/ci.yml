@@ -1,0 +1,45 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read          # this job only reads the repo
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"        # match the base image in app/Dockerfile
+
+      - name: Install dependencies
+        working-directory: app
+        run: pip install -r requirements.txt pytest
+
+      - name: Run tests
+        working-directory: app
+        run: pytest
+
+      - name: Build image
+        run: docker build -t visit-counter:${{ github.sha }} app
+
+      # Trivy step: copy it from Project 1, then point it at visit-counter:${{ github.sha }}
+      - name: scan the image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25   # v0.36.0
+        with:
+          image-ref: visit-counter:${{ github.sha }}
+          severity: 'HIGH,CRITICAL'
+          ignore-unfixed: true
+          exit-code: '1'
+
+      - name: Lint chart
+        run: helm lint chart/visit-counter
+
+      - name: Render chart
+        run: helm template vc chart/visit-counter > /dev/null
