@@ -1,3 +1,4 @@
+{{- if .Values.gateway.enabled }}
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -19,3 +20,4 @@ spec:
       backendRefs:            # no dash, lined up with "matches"
         - name: visit-counter
           port: 80
+{{- end }}
