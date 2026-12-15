@@ -43,3 +43,32 @@ jobs:
 
       - name: Render chart
         run: helm template vc chart/visit-counter > /dev/null
+
+      - name: Create kind cluster
+        uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376        # also installs kind + kubectl on the runner
+        with:
+          cluster_name: ci
+
+      - name: Load image into kind
+        run: kind load docker-image visit-counter:${{ github.sha }} --name ci
+
+      - name: Redis and Secret
+        run: |
+          kubectl create namespace project1 
+          kubectl apply -f k8s/redis.yaml
+          kubectl create secret generic api-key -n project1 --from-literal=api_key=ci-dummy
+          kubectl rollout status deploy/redis -n project1 --timeout=120s
+
+      - name: Install chart
+        run: |
+          helm install vc chart/visit-counter -n project1 \
+            --set image.tag=${{ github.sha }} \
+            --set monitoring.enabled=false \
+            --set gateway.enabled=false \
+            --wait --timeout 3m
+
+      - name: Smoke test /
+        run: |
+          kubectl port-forward -n project1 svc/visit-counter 8080:80 &
+          sleep 3
+          curl --fail http://localhost:8080/
