@@ -6,7 +6,8 @@ on:
   pull_request:
 
 permissions:
-  contents: read          # this job only reads the repo
+  contents: read
+  packages: write
 
 jobs:
   ci:
@@ -72,3 +73,17 @@ jobs:
           kubectl port-forward -n project1 svc/visit-counter 8080:80 &
           sleep 3
           curl --fail http://localhost:8080/
+      - name: Log in to GHCR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@<SHA>       # latest release SHA, same method as before
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          IMAGE=ghcr.io/rayyan98dev/visit-counter:${{ github.sha }}
+          docker tag visit-counter:${{ github.sha }} $IMAGE
+          docker push $IMAGE
