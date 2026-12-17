@@ -75,7 +75,7 @@ jobs:
           curl --fail http://localhost:8080/
       - name: Log in to GHCR
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: docker/login-action@<SHA>       # latest release SHA, same method as before
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550       # latest release SHA, same method as before
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
