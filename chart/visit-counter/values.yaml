@@ -7,3 +7,6 @@ hostname: counter.lab.local
 gateway:
   name: web-gw
   namespace: dev
+  enabled: true
+monitoring:
+  enabled: true
