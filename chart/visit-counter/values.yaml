@@ -1,7 +1,7 @@
 replicaCount: 2
 image:
-  repository: visit-counter
-  tag: 5ee38fd
+  repository: ghcr.io/rayyan98dev/visit-counter
+  tag: cea35ebc266ebd4a89eced7d4787d71b61f833a3
 redisHost: redis.project1.svc.cluster.local
 hostname: counter.lab.local
 gateway:

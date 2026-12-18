@@ -63,6 +63,7 @@ jobs:
       - name: Install chart
         run: |
           helm install vc chart/visit-counter -n project1 \
+            --set image.repository=visit-counter \
             --set image.tag=${{ github.sha }} \
             --set monitoring.enabled=false \
             --set gateway.enabled=false \
