@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: visit-counter
+  namespace: argocd                 # Applications live in Argo's namespace
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/rayyan98dev/k8s-visit-counter.git
+    targetRevision: main            # follow the main branch
+    path: chart/visit-counter       # the folder Argo renders
+  destination:
+    server: https://kubernetes.default.svc   # "this same cluster"
+    namespace: project1
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
